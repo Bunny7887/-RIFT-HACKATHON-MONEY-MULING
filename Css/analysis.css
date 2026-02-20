@@ -1,0 +1,175 @@
+/* Analysis Page Specific Styles */
+.analysis-dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.analysis-card {
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 243, 255, 0.1);
+    border-radius: 20px;
+    padding: 1.5rem;
+    transition: all 0.3s;
+}
+
+.analysis-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+    transform: translateY(-5px);
+}
+
+.analysis-card.full-width {
+    grid-column: span 2;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(0, 243, 255, 0.1);
+}
+
+.card-header i {
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+.card-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--light);
+}
+
+.chart-container {
+    width: 100%;
+    height: 300px;
+    position: relative;
+}
+
+.stats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    border: 1px solid rgba(0, 243, 255, 0.1);
+}
+
+.stat-item span:first-child {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+}
+
+.stat-value {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.suspicious-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.suspicious-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s;
+}
+
+.suspicious-item:hover {
+    background: rgba(0, 243, 255, 0.05);
+}
+
+.suspicious-account {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.account-id {
+    font-weight: 600;
+    color: var(--light);
+}
+
+.account-patterns {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.pattern-tag {
+    padding: 0.2rem 0.5rem;
+    background: rgba(255, 59, 59, 0.1);
+    border: 1px solid rgba(255, 59, 59, 0.3);
+    border-radius: 12px;
+    font-size: 0.7rem;
+    color: #ff3b3b;
+}
+
+.suspicious-score {
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #ff3b3b;
+}
+
+.matrix-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.matrix-cell {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(0, 243, 255, 0.1);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+}
+
+.matrix-cell.detected {
+    border-color: #ff3b3b;
+    background: rgba(255, 59, 59, 0.1);
+}
+
+.matrix-label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 0.5rem;
+}
+
+.matrix-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.matrix-cell.detected .matrix-value {
+    color: #ff3b3b;
+}
+
+@media (max-width: 1024px) {
+    .analysis-dashboard {
+        grid-template-columns: 1fr;
+    }
+    
+    .analysis-card.full-width {
+        grid-column: span 1;
+    }
+}
