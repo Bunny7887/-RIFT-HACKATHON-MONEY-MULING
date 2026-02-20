@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinForensics | Money Flow Network Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <div class="gradient-bg">
+        <div class="gradient-sphere"></div>
+        <div class="gradient-sphere-2"></div>
+        <div class="gradient-sphere-3"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>FinForensics</span>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html" class="active"><i class="fas fa-chart-pie"></i> Dashboard</a>
+                <a href="analysis.html"><i class="fas fa-search"></i> Analysis</a>
+                <a href="reports.html"><i class="fas fa-file-alt"></i> Reports</a>
+                <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+            </div>
+            <div class="nav-status">
+                <span class="status-indicator"></span>
+                <span>Live System</span>
+                <span class="badge">v2.0</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-container">
+        <div class="hero-section">
+            <h1 class="glow-text">Money Flow Network <span class="gradient-text">Dashboard</span></h1>
+            <p class="subtitle">Upload your transaction CSV file or use sample data for analysis</p>
+        </div>
+
+        <!-- File Upload Section -->
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-card" id="dropZone">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3>Upload Transaction CSV File</h3>
+                <p class="upload-text">Drag & drop your CSV file here or click to browse</p>
+                <div class="file-requirements">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Required columns: transaction_id, sender_id, receiver_id, amount, timestamp</span>
+                </div>
+                
+                <!-- File Input -->
+                <input type="file" id="fileInput" accept=".csv" hidden>
+                
+                <!-- Upload Buttons -->
+                <div class="upload-buttons">
+                    <button class="btn btn-primary" id="browseBtn">
+                        <i class="fas fa-folder-open"></i> Browse Files
+                    </button>
+                    <button class="btn btn-secondary" id="uploadBtn">
+                        <i class="fas fa-upload"></i> Upload
+                    </button>
+                </div>
+                
+                <!-- Sample Data Option -->
+                <div class="sample-data" id="sampleDataBtn">
+                    <i class="fas fa-database"></i> Load Sample Data (money-muling.csv)
+                </div>
+                
+                <!-- Selected File Info -->
+                <div class="selected-file hidden" id="selectedFileInfo">
+                    <i class="fas fa-check-circle" style="color: #00ff9d;"></i>
+                    <span id="selectedFileName">No file selected</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Section -->
+        <div class="loading-section hidden" id="loadingSection">
+            <div class="loader-container">
+                <div class="loader">
+                    <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(0, 243, 255, 0.2)" stroke-width="4"/>
+                        <circle class="loader-circle" cx="50" cy="50" r="45" fill="none" stroke="url(#gradient)" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="loading-text">
+                    <h3 id="loadingTitle">Processing Transactions</h3>
+                    <p id="loadingMessage">Analyzing transaction patterns...</p>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="transaction-count" id="transactionCount"></div>
+            </div>
+        </div>
+
+        <!-- Results Dashboard -->
+        <div class="results-section hidden" id="resultsSection">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalAccounts">0</h3>
+                        <p>Total Accounts</p>
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="suspiciousAccounts">0</h3>
+                        <p>Suspicious Accounts</p>
+                    </div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="fraudRings">0</h3>
+                        <p>Fraud Rings</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="processingTime">0</h3>
+                        <p>Processing Time</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Human Animation Section -->
+            <div class="animation-section">
+                <div class="animation-container">
+                    <div class="animation-header">
+                        <i class="fas fa-exchange-alt"></i>
+                        <h3>Live Money Transfer Animation</h3>
+                        <div class="fraud-alert" id="fraudAlert" style="display: none;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Fraud Detected!</span>
+                        </div>
+                    </div>
+                    <div class="animation-canvas-wrapper">
+                        <canvas id="humanCanvas" width="800" height="400"></canvas>
+                    </div>
+                    <div class="transfer-log" id="transferLog">
+                        <div class="log-header">
+                            <i class="fas fa-history"></i>
+                            <span>Recent Transfers</span>
+                        </div>
+                        <div class="log-entries" id="logEntries"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Money Flow Network Graph -->
+            <div class="graph-container">
+                <div class="graph-header">
+                    <div class="graph-title">
+                        <i class="fas fa-network-wired"></i>
+                        <h3>Money Flow Network Visualization</h3>
+                    </div>
+                    <div class="graph-controls">
+                        <button class="btn-icon" id="zoomInBtn" title="Zoom In">
+                            <i class="fas fa-search-plus"></i>
+                        </button>
+                        <button class="btn-icon" id="zoomOutBtn" title="Zoom Out">
+                            <i class="fas fa-search-minus"></i>
+                        </button>
+                        <button class="btn-icon" id="resetViewBtn" title="Reset View">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button class="btn-icon" id="toggleAnimation" title="Toggle Flow Animation">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="graph-legend">
+                    <div class="legend-item">
+                        <span class="legend-color normal-node"></span>
+                        <span>Normal Account</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color suspicious-node"></span>
+                        <span>Suspicious Account</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color ring-node"></span>
+                        <span>Ring Member</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color edge"></span>
+                        <span>Money Flow</span>
+                    </div>
+                </div>
+                <div class="graph-visualization" id="graph"></div>
+            </div>
+
+            <!-- Fraud Rings Table -->
+            <div class="rings-section">
+                <div class="rings-header">
+                    <h3><i class="fas fa-ring"></i> Detected Fraud Rings</h3>
+                    <button class="btn btn-secondary" id="downloadJsonBtn">
+                        <i class="fas fa-download"></i> Download JSON Report
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="rings-table" id="ringsTable">
+                        <thead>
+                            <tr>
+                                <th>Ring ID</th>
+                                <th>Pattern Type</th>
+                                <th>Member Count</th>
+                                <th>Risk Score</th>
+                                <th>Member Account IDs</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ringsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <button class="btn btn-secondary" onclick="window.location.href='analysis.html'">
+                    <i class="fas fa-chart-line"></i> Detailed Analysis
+                </button>
+                <button class="btn btn-secondary" onclick="window.location.href='reports.html'">
+                    <i class="fas fa-file-pdf"></i> View Reports
+                </button>
+                <button class="btn btn-primary" id="downloadJsonBtn2">
+                    <i class="fas fa-download"></i> Download JSON
+                </button>
+                <button class="btn btn-secondary" id="uploadNewBtn">
+                    <i class="fas fa-upload"></i> Upload New File
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Node Details Modal -->
+    <div class="modal" id="nodeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-circle"></i> Account Details</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body" id="nodeDetails"></div>
+        </div>
+    </div>
+
+    <script src="js/animation.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
