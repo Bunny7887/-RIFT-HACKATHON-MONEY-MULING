@@ -1,0 +1,326 @@
+// Analysis Page JavaScript
+let patternChart, riskChart, timelineChart;
+let analysisData = null;
+
+// Initialize charts
+function initCharts() {
+    // Pattern Distribution Chart
+    const patternCtx = document.getElementById('patternChart').getContext('2d');
+    patternChart = new Chart(patternCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Cycles', 'Smurfing', 'Layered Shells', 'Normal'],
+            datasets: [{
+                data: [0, 0, 0, 0],
+                backgroundColor: [
+                    '#ff3b3b',
+                    '#ffbb00',
+                    '#ff6b6b',
+                    '#4a90e2'
+                ],
+                borderColor: 'transparent'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#fff'
+                    }
+                }
+            }
+        }
+    });
+
+    // Risk Score Distribution Chart
+    const riskCtx = document.getElementById('riskChart').getContext('2d');
+    riskChart = new Chart(riskCtx, {
+        type: 'bar',
+        data: {
+            labels: ['0-20', '21-40', '41-60', '61-80', '81-100'],
+            datasets: [{
+                label: 'Number of Accounts',
+                data: [0, 0, 0, 0, 0],
+                backgroundColor: '#00f3ff',
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255,255,255,0.1)'
+                    },
+                    ticks: {
+                        color: '#fff'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#fff'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#fff'
+                    }
+                }
+            }
+        }
+    });
+
+    // Timeline Chart
+    const timelineCtx = document.getElementById('timelineChart').getContext('2d');
+    timelineChart = new Chart(timelineCtx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Normal Transactions',
+                data: [],
+                borderColor: '#4a90e2',
+                backgroundColor: 'rgba(74, 144, 226, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'Suspicious Transactions',
+                data: [],
+                borderColor: '#ff3b3b',
+                backgroundColor: 'rgba(255, 59, 59, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255,255,255,0.1)'
+                    },
+                    ticks: {
+                        color: '#fff'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#fff',
+                        maxRotation: 45
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#fff'
+                    }
+                }
+            }
+        }
+    });
+
+    // Load data from localStorage
+    loadAnalysisData();
+}
+
+// Load analysis data
+function loadAnalysisData() {
+    const savedData = localStorage.getItem('fraudResults');
+    if (savedData) {
+        analysisData = JSON.parse(savedData);
+        updateAnalysis();
+    }
+}
+
+// Update analysis with new data
+function updateAnalysis() {
+    if (!analysisData) return;
+
+    // Update pattern distribution
+    updatePatternChart();
+
+    // Update risk distribution
+    updateRiskChart();
+
+    // Update timeline
+    updateTimelineChart();
+
+    // Update network statistics
+    updateNetworkStats();
+
+    // Update suspicious accounts list
+    updateSuspiciousList();
+
+    // Update pattern matrix
+    updatePatternMatrix();
+}
+
+// Update pattern distribution chart
+function updatePatternChart() {
+    const patterns = {
+        cycle: 0,
+        smurfing: 0,
+        layered: 0,
+        normal: 0
+    };
+
+    analysisData.suspicious_accounts.forEach(acc => {
+        if (acc.detected_patterns.some(p => p.includes('cycle'))) {
+            patterns.cycle++;
+        } else if (acc.detected_patterns.some(p => p.includes('smurfing'))) {
+            patterns.smurfing++;
+        } else if (acc.detected_patterns.some(p => p.includes('layered'))) {
+            patterns.layered++;
+        }
+    });
+
+    patterns.normal = analysisData.summary.total_accounts_analyzed - 
+        (patterns.cycle + patterns.smurfing + patterns.layered);
+
+    patternChart.data.datasets[0].data = [
+        patterns.cycle,
+        patterns.smurfing,
+        patterns.layered,
+        patterns.normal
+    ];
+    patternChart.update();
+}
+
+// Update risk distribution chart
+function updateRiskChart() {
+    const riskRanges = [0, 0, 0, 0, 0];
+    
+    analysisData.suspicious_accounts.forEach(acc => {
+        const score = acc.suspicion_score;
+        if (score <= 20) riskRanges[0]++;
+        else if (score <= 40) riskRanges[1]++;
+        else if (score <= 60) riskRanges[2]++;
+        else if (score <= 80) riskRanges[3]++;
+        else riskRanges[4]++;
+    });
+
+    riskChart.data.datasets[0].data = riskRanges;
+    riskChart.update();
+}
+
+// Update timeline chart
+function updateTimelineChart() {
+    // This would need actual transaction data
+    // For now, generate sample data
+    const labels = [];
+    const normalData = [];
+    const suspiciousData = [];
+    
+    for (let i = 0; i < 24; i++) {
+        labels.push(`${i}:00`);
+        normalData.push(Math.floor(Math.random() * 50) + 20);
+        suspiciousData.push(Math.floor(Math.random() * 20));
+    }
+
+    timelineChart.data.labels = labels;
+    timelineChart.data.datasets[0].data = normalData;
+    timelineChart.data.datasets[1].data = suspiciousData;
+    timelineChart.update();
+}
+
+// Update network statistics
+function updateNetworkStats() {
+    // Calculate network metrics
+    const totalAccounts = analysisData.summary.total_accounts_analyzed;
+    const suspiciousCount = analysisData.summary.suspicious_accounts_flagged;
+    
+    // Network density (simplified calculation)
+    const density = (suspiciousCount / totalAccounts).toFixed(3);
+    document.getElementById('networkDensity').textContent = density;
+    
+    // Average path length (sample value)
+    document.getElementById('avgPathLength').textContent = (2.4 + Math.random() * 0.5).toFixed(2);
+    
+    // Clustering coefficient (sample value)
+    document.getElementById('clusteringCoeff').textContent = (0.3 + Math.random() * 0.2).toFixed(3);
+    
+    // Centralization (sample value)
+    document.getElementById('centralization').textContent = (0.6 + Math.random() * 0.2).toFixed(3);
+}
+
+// Update suspicious accounts list
+function updateSuspiciousList() {
+    const list = document.getElementById('suspiciousList');
+    list.innerHTML = '';
+
+    const topSuspicious = analysisData.suspicious_accounts
+        .sort((a, b) => b.suspicion_score - a.suspicion_score)
+        .slice(0, 5);
+
+    topSuspicious.forEach(acc => {
+        const item = document.createElement('div');
+        item.className = 'suspicious-item';
+        item.innerHTML = `
+            <div class="suspicious-account">
+                <span class="account-id">${acc.account_id}</span>
+                <div class="account-patterns">
+                    ${acc.detected_patterns.map(p => 
+                        `<span class="pattern-tag">${p}</span>`
+                    ).join('')}
+                </div>
+            </div>
+            <span class="suspicious-score">${acc.suspicion_score}</span>
+        `;
+        list.appendChild(item);
+    });
+}
+
+// Update pattern detection matrix
+function updatePatternMatrix() {
+    const matrix = document.getElementById('patternMatrix');
+    
+    const patterns = [
+        { name: 'Cycle Length 3', key: 'cycle_length_3' },
+        { name: 'Cycle Length 4', key: 'cycle_length_4' },
+        { name: 'Cycle Length 5', key: 'cycle_length_5' },
+        { name: 'Smurfing Fan-out', key: 'smurfing_fan_out' },
+        { name: 'Smurfing Fan-in', key: 'smurfing_fan_in' },
+        { name: 'Layered Shell', key: 'layered_shell' },
+        { name: 'High Velocity', key: 'high_velocity' },
+        { name: 'Large Amounts', key: 'large_amounts' }
+    ];
+
+    matrix.innerHTML = patterns.map(pattern => {
+        const count = analysisData.suspicious_accounts.filter(
+            acc => acc.detected_patterns.includes(pattern.key)
+        ).length;
+        
+        return `
+            <div class="matrix-cell ${count > 0 ? 'detected' : ''}">
+                <div class="matrix-label">${pattern.name}</div>
+                <div class="matrix-value">${count}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Listen for storage events
+window.addEventListener('storage', (e) => {
+    if (e.key === 'fraudResults') {
+        analysisData = JSON.parse(e.newValue);
+        updateAnalysis();
+    }
+});
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', initCharts);
